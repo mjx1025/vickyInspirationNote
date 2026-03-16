@@ -3,7 +3,8 @@
 // 文档: https://help.aliyun.com/document_detail/611472.html
 // ============================================================
 
-import * as FileSystem from 'expo-file-system';
+// 使用 legacy API，因为新版的 File/Directory API 较复杂
+import * as FileSystem from 'expo-file-system/legacy';
 
 // API配置 - 实际项目中应从环境变量或安全存储读取
 const API_CONFIG = {
