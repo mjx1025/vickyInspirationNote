@@ -86,8 +86,7 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.arrow}>→</Text>
         </TouchableOpacity>
 
-        <View style={styles.secondaryButtons}
-        >
+        <View style={styles.secondaryButtons}>
           <TouchableOpacity
             onPress={() => {
               console.log('文字创作')
@@ -101,6 +100,19 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.secondaryText}>历史记录</Text>
           </TouchableOpacity>
         </View>
+
+        {/* API配置入口 */}
+        <TouchableOpacity 
+          style={styles.configButton}
+          onPress={() => navigation.navigate('ApiConfig')}
+        >
+          <Text style={styles.configIcon}>🔑</Text>
+          <View style={styles.configTextContainer}>
+            <Text style={styles.configTitle}>API配置</Text>
+            <Text style={styles.configDesc}>配置阿里云API Key使用真实AI</Text>
+          </View>
+          <Text style={styles.configArrow}>→</Text>
+        </TouchableOpacity>
       </View>
 
       {/* 底部提示 */}
@@ -250,6 +262,37 @@ const styles = StyleSheet.create({
   secondaryText: {
     fontSize: 14,
     color: '#666',
+  },
+  configButton: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e8e8e8',
+  },
+  configIcon: {
+    fontSize: 24,
+    marginRight: 12,
+  },
+  configTextContainer: {
+    flex: 1,
+  },
+  configTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#333',
+  },
+  configDesc: {
+    fontSize: 13,
+    color: '#999',
+    marginTop: 2,
+  },
+  configArrow: {
+    fontSize: 20,
+    color: '#ccc',
   },
   footer: {
     padding: 24,

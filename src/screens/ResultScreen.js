@@ -40,9 +40,12 @@ export default function ResultScreen({ route }) {
   const [scene, setScene] = useState('travel');
   const [style, setStyle] = useState('文艺');
 
-  // 页面加载时开始生成
+  // 页面加载时初始化并生成
   useEffect(() => {
-    generateContent();
+    // 初始化Agent服务
+    agentService.init().then(() => {
+      generateContent();
+    });
   }, []);
 
   /**

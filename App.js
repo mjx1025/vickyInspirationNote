@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import HomeScreen from './src/screens/HomeScreen';
 import CameraScreen from './src/screens/CameraScreen';
 import ResultScreen from './src/screens/ResultScreen';
+import ApiConfigScreen from './src/screens/ApiConfigScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -35,6 +36,11 @@ export default function App() {
           name="Result" 
           component={ResultScreen} 
           options={{ title: '生成结果' }}
+        />
+        <Stack.Screen 
+          name="ApiConfig" 
+          component={ApiConfigScreen} 
+          options={{ title: 'API配置 🔑' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

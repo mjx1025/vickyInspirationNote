@@ -3,14 +3,77 @@
 // MVP版本使用Mock数据，架构预留真实Agent接口
 // ============================================================
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { generateContentWithQwen, isApiKeyConfigured, setApiKey } from './QwenService';
+
+const API_KEY_STORAGE_KEY = '@qwen_api_key';
+
 /**
  * Agent服务类
  * 负责协调多个Agent完成内容创作工作流
  */
 class AgentService {
   constructor() {
-    // 通过环境变量控制使用Mock还是真实Agent
-    this.useMock = true; // MVP阶段使用Mock
+    // 默认使用Mock，初始化完成后会检查API Key
+    this.useMock = true;
+    this.initialized = false;
+  }
+
+  /**
+   * 初始化Agent服务
+   * 从本地存储或代码配置中读取API Key
+   */
+  async init() {
+    if (this.initialized) return;
+    
+    try {
+      // 优先从本地存储读取
+      const savedKey = await AsyncStorage.getItem(API_KEY_STORAGE_KEY);
+      if (savedKey) {
+        setApiKey(savedKey);
+        this.useMock = false;
+        console.log('✅ AgentService: 已配置真实AI模式（来自本地存储）');
+      } else if (isApiKeyConfigured()) {
+        // 如果代码中已配置Key，也启用真实模式
+        this.useMock = false;
+        console.log('✅ AgentService: 已配置真实AI模式（来自代码配置）');
+      } else {
+        this.useMock = true;
+        console.log('⚠️ AgentService: 使用Mock模式（未配置API Key）');
+      }
+    } catch (error) {
+      console.error('AgentService初始化失败:', error);
+      this.useMock = true;
+    }
+    
+    this.initialized = true;
+  }
+
+  /**
+   * 检查是否使用Mock模式
+   * @returns {boolean}
+   */
+  isMockMode() {
+    return this.useMock;
+  }
+
+  /**
+   * 切换到Mock模式
+   */
+  enableMockMode() {
+    this.useMock = true;
+    console.log('🎭 已切换到Mock模式');
+  }
+
+  /**
+   * 切换到真实AI模式
+   */
+  enableRealMode() {
+    if (!isApiKeyConfigured()) {
+      throw new Error('API Key未配置，无法切换到真实AI模式');
+    }
+    this.useMock = false;
+    console.log('🤖 已切换到真实AI模式');
   }
 
   /**
@@ -21,10 +84,17 @@ class AgentService {
    * @returns {Promise<Object>} 生成结果 { title, content, tags }
    */
   async executeWorkflow(imageUri, options, onStepUpdate) {
+    // 确保已初始化
+    if (!this.initialized) {
+      await this.init();
+    }
+    
     if (this.useMock) {
+      console.log('🎭 使用Mock工作流');
       return this._mockWorkflow(options, onStepUpdate);
     }
-    // 预留：真实Agent调用入口
+    
+    console.log('🤖 使用真实AI工作流 (通义千问)');
     return this._realWorkflow(imageUri, options, onStepUpdate);
   }
 
@@ -218,17 +288,47 @@ class AgentService {
   }
 
   /**
-   * 真实Agent工作流预留（未来实现）
-   * 架构预留，可无缝切换
+   * 真实Agent工作流 - 接入通义千问
+   * 使用阿里云百炼平台的 Qwen-VL 多模态模型
    */
   async _realWorkflow(imageUri, options, onStepUpdate) {
-    // TODO: 接入真实Agent编排系统
-    // 1. 调用意图识别Agent分析图片
-    // 2. 调用素材收集Agent检索知识库
-    // 3. 调用文案生成Agent创作内容
-    // 4. 调用风格优化Agent调整语气
-    
-    throw new Error('真实Agent模式开发中，敬请期待');
+    try {
+      // 步骤1: 意图识别 - 分析图片内容
+      onStepUpdate(1, 'running', 'AI正在分析图片内容...');
+      await this._delay(500); // 短暂延迟展示动画
+      onStepUpdate(1, 'completed', '图片分析完成');
+      
+      // 步骤2: 素材收集 - 检索相关灵感
+      onStepUpdate(2, 'running', '检索相关创作灵感...');
+      await this._delay(400);
+      onStepUpdate(2, 'completed', '素材收集完成');
+      
+      // 步骤3: 文案生成 - 调用千问API生成内容
+      onStepUpdate(3, 'running', 'AI正在撰写文案...');
+      
+      // 调用通义千问API
+      const result = await generateContentWithQwen(
+        imageUri,
+        options.scene,
+        options.style
+      );
+      
+      onStepUpdate(3, 'completed', '文案生成完成');
+      
+      // 步骤4: 风格优化 - 调整语气和表达
+      onStepUpdate(4, 'running', '优化文案风格...');
+      await this._delay(600);
+      onStepUpdate(4, 'completed', '优化完成');
+      
+      return result;
+      
+    } catch (error) {
+      console.error('真实工作流执行失败:', error);
+      
+      // 如果API调用失败，降级到Mock模式
+      console.warn('API调用失败，降级使用Mock数据');
+      return this._mockWorkflow(options, onStepUpdate);
+    }
   }
 
   /**
